@@ -25,7 +25,7 @@ description: セッション開始時の進捗同期。「進捗を同期して�
 
 ## 3. Dependabot
 
-- `gh api repos/THE-POWERNEWS/writersbase-tools/dependabot/alerts --jq '.[]|select(.state=="open")|"\(.number) \(.dependency.package.name) \(.security_advisory.ghsa_id)"'`
+- `gh api repos/tsunagal/writersbase-tools/dependabot/alerts --jq '.[]|select(.state=="open")|"\(.number) \(.dependency.package.name) \(.security_advisory.ghsa_id)"'`
 - ⚠ 開いたままの依存の PR は、`docs/CLAUDE.md` の「保留中の依存の更新」と突き合わせる（sentry-ruby 7.x は意図的に保留）
 
 ## 4. 直近の PR のコメント
@@ -54,7 +54,7 @@ description: セッション開始時の進捗同期。「進捗を同期して�
 ```
 
 - pooza/chubo2 … platform yaml の `writersbase_tools.version`（＝ 配った版）・tools に触れたコミット・`docs/infra-common.md` / `docs/infra-misskey.md` の変更・open / 閉じた Issue。⚠ チェックアウトは `CHUBO2_DIR`（既定 `~/repos/chubo2`）。⚠⚠ **反映の受け皿が閉じていたら、`docs/CLAUDE.md` のその版の見出しを「配った」に直す**
-- THE-POWERNEWS/writersbase-env … `config/platform/ubuntu.yaml` の変更と、tools に関わる open Issue（#137 など）。⚠ env は版を宣言していないので、どの版が動いているかはここからは分からない
+- tsunagal/writersbase-env … `config/platform/ubuntu.yaml` の変更と、tools に関わる open Issue（#137 など）。⚠ env は版を宣言していないので、どの版が動いているかはここからは分からない
 - ⚠⚠ **`🔴 取得失敗` の行が出たら、その範囲は「0 件」ではなく「未確認」として報告する**
 
 ### ginseng-* のピン
@@ -87,7 +87,7 @@ CI の matrix の系列ごとに、上流の最新パッチ・EOL と、**OS が
 
 ## 7. マイルストーンとバージョン
 
-- `gh api 'repos/THE-POWERNEWS/writersbase-tools/milestones?state=open' --jq '.[]|"\(.title) open=\(.open_issues)"'`
+- `gh api 'repos/tsunagal/writersbase-tools/milestones?state=open' --jq '.[]|"\(.title) open=\(.open_issues)"'`
 - `/package/version`（`config/application.yaml`）・最新タグ（`git describe --tags`）・開いているマイルストーンのずれを見る。⚠ バンプは新しいマイルストーンに着手したとき、タグはリリース手順を通してから（どちらも委譲済み）
 
 ## 8. 報告

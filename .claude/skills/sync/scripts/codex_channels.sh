@@ -5,7 +5,7 @@
 # 使い方: codex_channels.sh <PR番号>...   引数なしなら直近にマージされた 5 本
 # ⚠ pipefail が無いと、gh が落ちても後ろの jq が空の入力を [] として成功させ、確認していないのに 0 で終わる
 set -euo pipefail
-r=repos/THE-POWERNEWS/writersbase-tools
+r=repos/tsunagal/writersbase-tools
 bot='chatgpt-codex-connector[bot]'
 prs=("$@")
 if [ "${#prs[@]}" -eq 0 ]; then
