@@ -66,9 +66,11 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 7. `gh release create vX.Y.Z --target main --title "X.Y.Z"` でタグとリリースノートを作る
 8. **リリース後**: 利用側へ反映する。⚠ **タグを打っただけでは 1 台にも届かない** — [deployment.md](deployment.md) の 2 経路を回し、pooza/chubo2 の `docs/infra-history.md` に反映を記録する
 
-### 1.13.0（開発中）
+### v1.13.0（2026-12-05 タグ）—— ⏳ **反映待ち**
 
-`/package/version` は 1.13.0（#217 でバンプ）。マイルストーン `1.13.0`。⚠ 依頼の無い時期に、依存の追随を済ませる回（1.12.0 と同じ型）。**最新タグは v1.12.0 のまま**。
+**最新タグは v1.13.0**（公開 2026-12-05）。マイルストーン `1.13.0` は閉じた。⏳ **反映の受け皿は pooza/chubo2#325 と tsunagal/writersbase-env#258**（2026-12-05 起票）。⚠ 配るときは `bundle install` が要る（`rake install` は不要）。
+
+`/package/version` は 1.13.0（#217 でバンプ）。⚠ 依頼の無い時期に、依存の追随を済ませる回（1.12.0 と同じ型）。
 
 | Issue | 内容 | 状態 |
 | --- | --- | --- |
@@ -115,7 +117,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ### v1.12.0（2026-11-03 タグ）—— ✅ **2026-11-07 に chubo2 管理の 12 台へ配った**
 
-**最新タグは v1.12.0**（`566f7d7`／公開 2026-11-03）。✅ **2026-11-07 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.11.0 から上げた**（`chuboctl --recipes=writersbase_tools`・12 台とも `git describe --tags` が v1.12.0・`bundle check` 通過）。**pooza/chubo2#295 はクローズ**・記録は chubo2 `e997924` と `docs/infra-history.md`。⚠ shallu / zugoga の `bundle check` に出る `missing extensions` の警告は FreeBSD 14 の頃の古い gem（nokogiri 1.19.2 など）で、この版とは無関係（chubo2 の見立て）。⚠ **writersBASE 側のノード（dev1 / dev2 / staging）は別経路で、2026-12-02 に env が v1.12.0 を流した**（#224 の本文。tools 側の受け皿だった #223 は取り下げ）。✅ **#198 は 2026-11-15 に閉じた**（11-09 03:00 JST の週次実行で ginseng-* の PR が来なかった。その時点で v6.0.0 / v6.1.x が出ていたので、名前だけの `ignore` は git 参照にも効いた）
+**当時の最新タグ**（`566f7d7`／公開 2026-11-03）。✅ **2026-11-07 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.11.0 から上げた**（`chuboctl --recipes=writersbase_tools`・12 台とも `git describe --tags` が v1.12.0・`bundle check` 通過）。**pooza/chubo2#295 はクローズ**・記録は chubo2 `e997924` と `docs/infra-history.md`。⚠ shallu / zugoga の `bundle check` に出る `missing extensions` の警告は FreeBSD 14 の頃の古い gem（nokogiri 1.19.2 など）で、この版とは無関係（chubo2 の見立て）。⚠ **writersBASE 側のノード（dev1 / dev2 / staging）は別経路で、2026-12-02 に env が v1.12.0 を流した**（#224 の本文。tools 側の受け皿だった #223 は取り下げ）。✅ **#198 は 2026-11-15 に閉じた**（11-09 03:00 JST の週次実行で ginseng-* の PR が来なかった。その時点で v6.0.0 / v6.1.x が出ていたので、名前だけの `ignore` は git 参照にも効いた）
 
 `/package/version` は 1.12.0（#201 でバンプ）。マイルストーン `1.12.0`（5 件・重み 5）。⚠ 依頼の無い時期に、依存の追随をまとめて済ませる回。
 
