@@ -34,7 +34,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ### 保留中の依存の更新
 
-- ⏳ **`sentry-ruby` 7.x（PR #196 ＝ 7.2.0）は意図的に保留**。⚠ 元の PR #93（7.0.0）は **2026-10-04 に #171（7.1.0）へ、#171 は 2026-11-02 に #196 へ、Dependabot が自分で差し替えた**（判断を変えたわけではない。#196 の CI は 3.3 / 3.4 とも緑だが、下の確認は CI では取れない）。tools が触る API（`Sentry.init` / `capture_exception` / `before_send` / `close`）は無傷だが、7.0.0 で **logs / metrics が既定で有効**になり（`enable_logs` / `enable_metrics` は撤去）、`send_default_pii` が deprecated（`data_collection` へ）。⚠⚠ **1.6.0 は「失敗が Sentry に出るようになる」リリースなので、送信経路の挙動が黙って変わるのは最も避けたい**。dev1 で例外を 1 件飛ばし `env` 付きで着弾するのを確認してからマージする。**閉じないこと**（⚠ Dependabot が新しい版で差し替えるのは構わない。番号が変わったらここを直す）
+- ⏳ **`sentry-ruby` 7.x（PR #221 ＝ 7.3.0）は意図的に保留**。⚠ 元の PR #93（7.0.0）は **2026-10-04 に #171（7.1.0）へ、#171 は 2026-11-02 に #196（7.2.0）へ、#196 は 2026-11-22 に #221 へ、Dependabot が自分で差し替えた**（判断を変えたわけではない。#221 の CI は 3.3 / 3.4 とも緑だが、下の確認は CI では取れない）。tools が触る API（`Sentry.init` / `capture_exception` / `before_send` / `close`）は無傷だが、7.0.0 で **logs / metrics が既定で有効**になり（`enable_logs` / `enable_metrics` は撤去）、`send_default_pii` が deprecated（`data_collection` へ）。⚠⚠ **1.6.0 は「失敗が Sentry に出るようになる」リリースなので、送信経路の挙動が黙って変わるのは最も避けたい**。dev1 で例外を 1 件飛ばし `env` 付きで着弾するのを確認してからマージする。**閉じないこと**（⚠ Dependabot が新しい版で差し替えるのは構わない。番号が変わったらここを直す）
 
 ## ブランチ
 
@@ -74,15 +74,19 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 | --- | --- | --- |
 | #217 | バンプ | ✅ #218 |
 | #219 | activesupport 8.1.4.1・addressable 2.9.2・nokogiri 1.19.7 へ上げる（Dependabot のアラート 11 件・うち high 1） | ✅ #220（open のアラートは 0 件に戻った） |
-| #213 | ginseng-core を v5.0.0 → **v7.0.1**、ginseng-style を v1.1.14 → v1.1.15 へ上げる | ⏳ 突き合わせは #213 に書いた |
+| #213 | ginseng-core を v5.0.0 → **v7.2.0**、ginseng-style を v1.1.14 → v1.1.15 へ上げる（Issue の目標は v7.0.1 だったが、12-05 の同期で v7.2.0 へ進めた） | ✅ #226（addressable 2.10.0 のアラート 14 件も解消） |
+| #224 | リポジトリが tsunagal の org へ移った（参照の書き換え） | ✅ #225 |
 
 - ⚠⚠ **このリポジトリは Dependabot の自動のセキュリティ修正が無効**（`automated-security-fixes` は `enabled: false`）。アラートが出ても PR は来ないので、**同期手順の Dependabot の段で拾って手で上げる**（#219 は 11-10〜11-13 に出たアラートを 11-15 の同期で拾った。chubo2 は同じ addressable を自分の PR で上げていた）
 - ⚠ #220 で `Gemfile.lock` が動いたのは 3 つの gem だけ（`bundle update --conservative`）。配るときは `bundle install` が要る（nokogiri は FreeBSD では native 拡張をビルドする）
 - ⭕ **ginseng-core v5.1.0 〜 v7.0.1 で tools に届くのは、ログの見え方と `/logger/level` だけ**の見込み（突き合わせは #213）。v7.0.0 の破壊的変更は `Daemon#stop`（tools は常駐しない）。v7.0.1 の security（`Logger#unknown` / `add` の直呼びがマスクを通らない）は、tools がどちらも呼んでいないので当たらない
+- ⭕ **v7.1.0 〜 v7.2.0 も tools には届かない見込み**（突き合わせは #226 の本文）。`host_validator` も `max_bytes:` も使っておらず、HTTParty / `Addressable::URI` を直接呼んでいない。⚠ v7.1.2 から、読めない URL は `Addressable::URI::InvalidURIError` ではなく `Ginseng::GatewayError` になる（tools に前者の `rescue` は無い）。⚠ `misskey_emoji_sync` の `webhook_masked?` は `Ginseng::URI.parse` を直接呼ぶので、addressable 2.10.0 では読めない webhook が tootctl の前に例外になる（黙って通るより安全な向き）
+- ⚠ **#226 で lock が動いたのは ginseng の 2 本・addressable 2.10.0・httparty 0.25.1・rubocop 1.92.3（と regexp_parser の下限）だけ**。multi_json は依存から外れた。配るときは `bundle install` が要る
+- ⚠ **2026-12-02 にリポジトリが THE-POWERNEWS から tsunagal の org へ移った**（#224・運用の Tsunagal 社への移管の一部）。参照は #225 で書き換えた。GitHub の転送は効いているが、旧い org に同名のリポジトリができると切れる。✅ **tsunagal でも Codex の `@codex review` は動く**（#225 / #226 で確認）
 
 ### v1.12.0（2026-11-03 タグ）—— ✅ **2026-11-07 に chubo2 管理の 12 台へ配った**
 
-**最新タグは v1.12.0**（`566f7d7`／公開 2026-11-03）。✅ **2026-11-07 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.11.0 から上げた**（`chuboctl --recipes=writersbase_tools`・12 台とも `git describe --tags` が v1.12.0・`bundle check` 通過）。**pooza/chubo2#295 はクローズ**・記録は chubo2 `e997924` と `docs/infra-history.md`。⚠ shallu / zugoga の `bundle check` に出る `missing extensions` の警告は FreeBSD 14 の頃の古い gem（nokogiri 1.19.2 など）で、この版とは無関係（chubo2 の見立て）。⚠ **writersBASE 側のノードは別経路**（tsunagal/writersbase-env#137・open）。✅ **#198 は 2026-11-15 に閉じた**（11-09 03:00 JST の週次実行で ginseng-* の PR が来なかった。その時点で v6.0.0 / v6.1.x が出ていたので、名前だけの `ignore` は git 参照にも効いた）
+**最新タグは v1.12.0**（`566f7d7`／公開 2026-11-03）。✅ **2026-11-07 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.11.0 から上げた**（`chuboctl --recipes=writersbase_tools`・12 台とも `git describe --tags` が v1.12.0・`bundle check` 通過）。**pooza/chubo2#295 はクローズ**・記録は chubo2 `e997924` と `docs/infra-history.md`。⚠ shallu / zugoga の `bundle check` に出る `missing extensions` の警告は FreeBSD 14 の頃の古い gem（nokogiri 1.19.2 など）で、この版とは無関係（chubo2 の見立て）。⚠ **writersBASE 側のノード（dev1 / dev2 / staging）は別経路で、2026-12-02 に env が v1.12.0 を流した**（#224 の本文。tools 側の受け皿だった #223 は取り下げ）。✅ **#198 は 2026-11-15 に閉じた**（11-09 03:00 JST の週次実行で ginseng-* の PR が来なかった。その時点で v6.0.0 / v6.1.x が出ていたので、名前だけの `ignore` は git 参照にも効いた）
 
 `/package/version` は 1.12.0（#201 でバンプ）。マイルストーン `1.12.0`（5 件・重み 5）。⚠ 依頼の無い時期に、依存の追随をまとめて済ませる回。
 
@@ -152,7 +156,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 - ⚠ **#188 は受けられる形を用意するだけ。**kues と MINC の機を移すかどうかは利用側（chubo2#211 / chubo-minc#4・#5）が決める。⚠ 文字列の書き方で通っていた設定は、下の 2 つに当たらない限りそのまま通る（shallu / zugoga の node yaml は当たらないことを 2026-10-19 に確かめた）
   - ⭕ **kues は 2026-10-23 に Ubuntu 26.04 へ上がり、system の Ruby が 3.3 になった**（chubo2#265・`5eccd44`）。tools が動く系列（CI の matrix の最小 3.3）に入ったので、Ruby の側では移す妨げが無くなった
-- ⏳ **#192（Ruby 3.3.13 / 3.4.12・Onigmo の CVE）はマイルストーンの外**で、OS が取り込むのを待っている。⚠ 2026-11-15 時点で **ports の `main` には 3.3.13 / 3.4.12 が入った**が、**`2026Q4` は 3.3.12 / 3.4.9 のまま**（実機の pkg は quarterly を引くので、まだ届かない）。**Ubuntu resolute の `ruby3.3` は 07-06 の `3.3.8-2ubuntu3.1` のまま**（同期のスキルの `ruby_versions.rb` で見る）。⚠ tools の `app/` に外部入力からパターンを組む箇所は無い
+- ✅ **#192（Ruby の正規表現・String の脆弱性）は 2026-12-05 に閉じた。**確かめる版は 11-19 に 3.3.14 / 3.4.13 へ変わった（11-18 の告知の 7 件）。FreeBSD は ports の `main` と `2026Q4` の両方が 3.3.14 / 3.4.13、Ubuntu resolute は `ruby3.3 3.3.8-2ubuntu3.2`（11-19）の changelog に 7 件が入っている（版番号は 3.3.8 のまま）。⚠ **実機に入るのは利用側の pkg / apt の更新**
 - ⚠⚠ #188 から次は**設定エラー**になる（1 件も送らずに落ちる）。どれも `--delete` で受け側を壊しうる形
   - 送り先が重なる `sources`（同じ送り先が 2 回・一方がもう一方の下）
   - 空の要素（YAML の `- ` だけの行。以前は `File.join(path, nil)` で落ちていたが、`to_s` で丸めると送り元 `/`・送り先 `dest` の直下になる）、`.` / `..` の段を含むパス
@@ -550,9 +554,9 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ⚠⚠ **手でタグを打つ運用は滞留する**（pooza/ginseng-style は 4 gem に計 8 版ぶんの滞留を実測している）。⚠ ただし ginseng-style の `release-tag` composite action は**配布物（gem）を持つリポジトリ向け**で、そのままは載らない。**「version とタグのずれを検査して知らせる」部分だけを採るのが現実的**。⚠ **v1.6.1 では滞留しなかった**（マイルストーン着手時にバンプ → 消化 → 即日タグ）。⚠⚠ **バンプとタグ打ちは 2026-09-18 に委譲された**（バンプは新マイルストーン着手時、タグはリリース手順を通してから）。
 
-### 反映後に見えた失敗（2026-11-15 時点・Sentry `writersbase-tools`）
+### 反映後に見えた失敗（2026-12-05 時点・Sentry `writersbase-tools`）
 
-⚠ **1.6.0 が見せてくれたもの。**Sentry に出ているのは計 8 件。うち 3 件（`-1` / `-2` / `-5`）は疎通確認のために意図的に投げたもので、**実害があるのは次の 4 件**。⚠ **未解決は 7 件**（`-7` だけ 2026-09-18 に resolved）。✅ **2026-09-26（`-8`）を最後に、2026-11-15 まで新規は 1 件も無い**（v1.9.0 を配ってからの 1 か月半・v1.12.0 を配ってからの 8 日間を含む）。⚠ **ただし下の「道具が 1 行も走らない止まり方」は Sentry に出ない**。
+⚠ **1.6.0 が見せてくれたもの。**Sentry に出ているのは計 8 件。うち 3 件（`-1` / `-2` / `-5`）は疎通確認のために意図的に投げたもので、**実害があるのは次の 4 件**。⚠ **未解決は 7 件**（`-7` だけ 2026-09-18 に resolved）。✅ **2026-09-26（`-8`）を最後に、2026-12-05 まで新規は 1 件も無い**（v1.12.0 を配ってからの 1 か月を含む）。⚠ **ただし下の「道具が 1 行も走らない止まり方」は Sentry に出ない**。
 
 - 🔴 **FreeBSD を 15.1 へ上げた DNS 機 2 台（pirazal / pirazis）で、pdns の日次ダンプが 2026-10-04 から 4 日止まった**（chubo2#240・記録は chubo2 `docs/infra-history.md` の 2026-10-08）。`pkg-static upgrade -f` で ruby が `amd64-freebsd15` 向けに入れ替わって **root の gem（native 拡張）が外れ**、periodic スクリプトが先頭の `bundle check` で exit 1 になった。⚠ **#68 の設計どおりの落ち方**（黙って `bundle install` しない）で、⚠⚠ **Ruby が起動しないので Sentry にも `writersbase-tools.log` にも何も出ない**。拾ったのは **Kuma の push モニタ**（interval 32 時間なので検知まで 1 日半）。07-18 の `ruby33` 消失（deas / pirazal / pirazis）と同じ型。⚠ **残りの 14.5 の台（deas / zugoga / shallu ほか）でも同じことが起きる** —— chubo2 は手順に「レシピを流して periodic を手で 1 回回す」を足した（`docs/infra-common.md`）。✅ **1.10.0（#174）で、`bundle check` で落ちたときに Kuma へ `down` を送るようにした**（⚠ 配って `rake install` を流し直すまでは効かない。⚠ `ruby` 自体が起動しない止まり方は、それでも interval 切れ待ち）
 - 🔴 **gomander / zugoga の hourly（`mastodon_follow` / `postgresql_snapshot`）が 2026-10-18 に約 5 時間止まった**（chubo2#277・記録は chubo2 `docs/infra-history.md`）。rbenv の Ruby を base の OpenSSL へ移す作業で ports の openssl を消したら、**root の pkg Ruby の `mysql2.so` が ports の `libssl.so.12` にリンクしていて読めなくなった**（エラーは「ginseng を読めない」と出るが実体は mysql2）。`gem pristine mysql2` で直り、同じ状態の dev24〜26 も同時に直した。拾ったのは Kuma の interval 切れ（hourly 2h）。⚠⚠ **#174 の `down` はこの型を拾えない見込み** —— `bundle check` は gem が揃っているかを見るだけで native 拡張を読まないので通り、落ちるのは `bin/wb` の `Bundler.require`（Sentry の初期化より前）。⚠ 判定は chubo2 の手順どおり **`sudo ruby -rmysql2 -e 1` のように実際に読ませる**
