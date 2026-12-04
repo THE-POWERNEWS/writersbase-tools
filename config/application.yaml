@@ -40,7 +40,7 @@ package:
   email:
     - tkoishi@b-shock.co.jp
   license: MIT
-  url: https://github.com/THE-POWERNEWS/writersbase-tools
+  url: https://github.com/tsunagal/writersbase-tools
   version: 1.13.0
 ruby:
   bin: /usr/bin/ruby3.3

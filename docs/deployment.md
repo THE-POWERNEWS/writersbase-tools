@@ -7,7 +7,7 @@
 | 経路 | 構成管理 | cookbook | 対象 |
 | --- | --- | --- | --- |
 | chubo2 → [pooza/chubo-core](https://github.com/pooza/chubo-core) | `bin/chubo --recipes=writersbase_tools` | `cookbooks/writersbase_tools` | Mastodon / Misskey フリート（本番 4・ステージング 4） |
-| [THE-POWERNEWS/writersbase-env](https://github.com/THE-POWERNEWS/writersbase-env) | `bin/chubo --recipes=tools` | `app/cookbooks/tools` | `vpn` / `wiki` |
+| [tsunagal/writersbase-env](https://github.com/tsunagal/writersbase-env) | `bin/chubo --recipes=tools` | `app/cookbooks/tools` | `vpn` / `wiki` |
 
 ⚠⚠ **cookbook 名も node の設定キーも別物**（`writersbase_tools` と `tools`）。片方を直しても、もう片方は追随しない。
 
@@ -33,7 +33,7 @@
 
 ## ⚠ 罠
 
-- ⚠⚠ **`rake install` は cron を書き換える。**長期間更新していないノードへ「ついでに流す」ができない。**そのノードのバックアップ系 cron を止めうる**（THE-POWERNEWS/writersbase-env#137）
+- ⚠⚠ **`rake install` は cron を書き換える。**長期間更新していないノードへ「ついでに流す」ができない。**そのノードのバックアップ系 cron を止めうる**（tsunagal/writersbase-env#137）
 - ⚠⚠ **配列の設定は「マージ」ではなく「置換」。**`Ginseng::Config` は `/google_drive_backup/excludes` のような平坦キーを後勝ちさせるので、node yaml に書くと **`config/application.yaml` の既定 10 件（`.git` / `node_modules` / `vendor/bundle` / `tmp` / `.cache` / `*.bak` …）が丸ごと消える**。書き足すつもりなら**既定を書き写した上に足す**
 - ⚠⚠ **`google_drive_backup` は `rclone sync`＝宛先の余剰ファイルを削除する。**ステージングは `path: /backup/staging/devNN` で本番の `/backup/<host>` と分離すること。共有すると本番バックアップを消しうる
 - ⚠⚠ **`postgresql_snapshot` の `dsn` は必須**（#87 で既定を外した）。書いていなければ `ConfigError` で落ちる ＝ **PostgreSQL へ繋ぐ前に止まる**。⚠ かつての既定は `postgres://postgres@localhost/mastodon` で **DB 名まで埋まっていた**ため、DB 名の違うノード（Misskey 等）へそのまま写すと**存在しない DB に繋いで毎時ジョブが黙って失敗し続けた**。⚠ `postgresql_dump` には **`dsn` というキーは無い**（`host` / `user` / `password` / `port` / `databases` を個別に書く）

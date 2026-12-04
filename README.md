@@ -8,7 +8,7 @@ FreeBSDおよびUbuntu Serverに対応しています。
 ## セットアップ
 
 ```sh
-git clone https://github.com/THE-POWERNEWS/writersbase-tools.git
+git clone https://github.com/tsunagal/writersbase-tools.git
 cd writersbase-tools
 bundle install
 ```

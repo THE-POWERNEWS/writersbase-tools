@@ -82,7 +82,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ### v1.12.0（2026-11-03 タグ）—— ✅ **2026-11-07 に chubo2 管理の 12 台へ配った**
 
-**最新タグは v1.12.0**（`566f7d7`／公開 2026-11-03）。✅ **2026-11-07 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.11.0 から上げた**（`chuboctl --recipes=writersbase_tools`・12 台とも `git describe --tags` が v1.12.0・`bundle check` 通過）。**pooza/chubo2#295 はクローズ**・記録は chubo2 `e997924` と `docs/infra-history.md`。⚠ shallu / zugoga の `bundle check` に出る `missing extensions` の警告は FreeBSD 14 の頃の古い gem（nokogiri 1.19.2 など）で、この版とは無関係（chubo2 の見立て）。⚠ **writersBASE 側のノードは別経路**（THE-POWERNEWS/writersbase-env#137・open）。✅ **#198 は 2026-11-15 に閉じた**（11-09 03:00 JST の週次実行で ginseng-* の PR が来なかった。その時点で v6.0.0 / v6.1.x が出ていたので、名前だけの `ignore` は git 参照にも効いた）
+**最新タグは v1.12.0**（`566f7d7`／公開 2026-11-03）。✅ **2026-11-07 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.11.0 から上げた**（`chuboctl --recipes=writersbase_tools`・12 台とも `git describe --tags` が v1.12.0・`bundle check` 通過）。**pooza/chubo2#295 はクローズ**・記録は chubo2 `e997924` と `docs/infra-history.md`。⚠ shallu / zugoga の `bundle check` に出る `missing extensions` の警告は FreeBSD 14 の頃の古い gem（nokogiri 1.19.2 など）で、この版とは無関係（chubo2 の見立て）。⚠ **writersBASE 側のノードは別経路**（tsunagal/writersbase-env#137・open）。✅ **#198 は 2026-11-15 に閉じた**（11-09 03:00 JST の週次実行で ginseng-* の PR が来なかった。その時点で v6.0.0 / v6.1.x が出ていたので、名前だけの `ignore` は git 参照にも効いた）
 
 `/package/version` は 1.12.0（#201 でバンプ）。マイルストーン `1.12.0`（5 件・重み 5）。⚠ 依頼の無い時期に、依存の追随をまとめて済ませる回。
 
@@ -109,7 +109,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 | | Issue | 観点 |
 | --- | --- | --- |
-| 🟡 黄 | [#207](https://github.com/THE-POWERNEWS/writersbase-tools/issues/207) Sentry へ送る前の伏せ方を `Masking#mask` に寄せる | セキュリティ |
+| 🟡 黄 | [#207](https://github.com/tsunagal/writersbase-tools/issues/207) Sentry へ送る前の伏せ方を `Masking#mask` に寄せる | セキュリティ |
 
 - **#207** … v4.4.0 から `Logger` は文字列の中の `key: value` も伏せるが、`scrub_sentry_text` は `mask_urls_in` しか通さないので、**`token: abc` がログでは伏せられ Sentry では素通り**する（実物で確認）。⚠ v4.0.0 のときから Sentry 側の伏せ方は変わっていない（退行ではない）ので送る
 - ⭕ **`CommandLine` の子プロセスの環境は同等。**v5.0.0 は `Bundler.with_unbundled_env`（プロセスの `ENV` を差し替える）をやめ、`Bundler.unbundled_env` ＋ `child_env` を `unsetenv_others: true` で渡す。どちらも元は bundler 起動時の環境で、⚠ **tools は起動後に `ENV` を足して子へ渡していない**（`ENV['BUNDLE_GEMFILE']` は `BUNDLE_*` なのでどちらでも剥がれる）。dump の `MYSQL_PWD` / `PGPASSWORD`・tootctl の `env` は従来どおり `env=` で渡る
@@ -140,7 +140,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ### v1.11.0（2026-10-24 タグ）—— ✅ **2026-10-25 に chubo2 管理の 12 台へ配った**
 
-**当時の最新タグ**（公開 2026-10-24）。✅ **2026-10-25 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.9.0 から v1.11.0 へ上げた**（v1.10.0 を飛ばした・`bundle install` と `rake install` は `chuboctl --recipes=writersbase_tools` で兼ねた・12 台とも `bundle check` 通過・`reboot_required` を宣言した 10 台で periodic を `env -i` で回して exit 0）。**pooza/chubo2#282 はクローズ**・記録は chubo2 `f20728a` と `docs/infra-history.md`。⚠ `--keep-tags` の行（#175）が weekly のログに残るかは、chubo2 側が zugoga の次の weekly で見る。⚠ **writersBASE 側のノードは別経路**（THE-POWERNEWS/writersbase-env#137・open。版は未確認）
+**当時の最新タグ**（公開 2026-10-24）。✅ **2026-10-25 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.9.0 から v1.11.0 へ上げた**（v1.10.0 を飛ばした・`bundle install` と `rake install` は `chuboctl --recipes=writersbase_tools` で兼ねた・12 台とも `bundle check` 通過・`reboot_required` を宣言した 10 台で periodic を `env -i` で回して exit 0）。**pooza/chubo2#282 はクローズ**・記録は chubo2 `f20728a` と `docs/infra-history.md`。⚠ `--keep-tags` の行（#175）が weekly のログに残るかは、chubo2 側が zugoga の次の weekly で見る。⚠ **writersBASE 側のノードは別経路**（tsunagal/writersbase-env#137・open。版は未確認）
 
 `/package/version` は 1.11.0（#187 でバンプ）。マイルストーン `1.11.0`（3 件）。
 
@@ -283,7 +283,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ### v1.9.0（2026-10-02 タグ）—— ✅ **2026-10-02 に chubo2 管理の 11 台へ配った**
 
-**当時の最新タグ**（`0c03924`／公開 2026-10-02）。マイルストーン `1.9.0`（重み 7）。⚠ **2 件とも chubo2 からの依頼**。✅ **2026-10-02 に chubo2 が 11 台へ配った**（本番 7 台と dev24〜27・11 台とも `bundle check` 通過・**pooza/chubo2#264 はクローズ**・記録は chubo2 `docs/infra-history.md`）。⚠ **writersBASE 側のノードは別経路**（THE-POWERNEWS/writersbase-env#137 / #177・どちらも open）。⚠ **版を上げるだけなら** `bundle install` / `rake install` の流し直しは不要（Gem の版も periodic スクリプトの中身も変わらない）。⚠⚠ **ただし periodic に道具を足したら `rake install` が要る**（`Installer` は導入時の一覧からスクリプトを作るので、node yaml に書いただけでは走らない・#170 で Codex が指摘。chubo2 は `chuboctl --recipes=writersbase_tools` がこれを兼ねる）
+**当時の最新タグ**（`0c03924`／公開 2026-10-02）。マイルストーン `1.9.0`（重み 7）。⚠ **2 件とも chubo2 からの依頼**。✅ **2026-10-02 に chubo2 が 11 台へ配った**（本番 7 台と dev24〜27・11 台とも `bundle check` 通過・**pooza/chubo2#264 はクローズ**・記録は chubo2 `docs/infra-history.md`）。⚠ **writersBASE 側のノードは別経路**（tsunagal/writersbase-env#137 / #177・どちらも open）。⚠ **版を上げるだけなら** `bundle install` / `rake install` の流し直しは不要（Gem の版も periodic スクリプトの中身も変わらない）。⚠⚠ **ただし periodic に道具を足したら `rake install` が要る**（`Installer` は導入時の一覧からスクリプトを作るので、node yaml に書いただけでは走らない・#170 で Codex が指摘。chubo2 は `chuboctl --recipes=writersbase_tools` がこれを兼ねる）
 
 - ✅ **`stale_days: 14`** は chubo2 が platform yaml（FreeBSD / Ubuntu）に置いて配った（chubo2#260・monit / `reboot-sweep` と同じ 14 日に揃った）。⚠ **「起動後に入った最も古いパッケージ」から待ち始めを取る経路は、まだ実データで通っていない**（配った時点で再起動待ちの台が無かった）。突き合わせは chubo2#260 に残っている（open）
 - ✅ **`mastodon_statuses_remove`** は zugoga（10-02）・shallu・gomander（10-05）の weekly に載った（**chubo2#261 は 2026-10-04 にクローズ**）。手で 1 回回して exit 0・3〜4 分
@@ -335,7 +335,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ### v1.8.0（2026-09-26 タグ）—— ✅ **2026-09-29 に chubo2 管理の 11 台へ配った**
 
-**当時の最新タグ**（`7e9bd8a`／公開 2026-09-26）。マイルストーン `1.8.0` の 5 件（重み 7）。✅ **2026-09-29 に chubo2 が 11 台へ配った**（本番 7 台＝ shallu / zugoga / gomander / vulcan / deas / pirazal / pirazis と dev24〜27・pooza/chubo2#258 はクローズ・記録は chubo2 `1116991`）。⚠ vulcan は 09-26〜28 に v1.6.0 → v1.7.1 を経ている（chubo2 `d38b3ba`）。⚠ **writersBASE 側のノードは別経路**（THE-POWERNEWS/writersbase-env#137 / #177）。⚠ `bundle install` / `rake install` の流し直しは不要（zugoga の本番の gem の置き場で、v1.8.0 の lock に対して `bundle check` が通るのを確認した）。⚠ FreeBSD では再起動待ちが稼働 42 日を超えると、monit と `reboot_required` の 2 本のモニタが同時に `down` になる（⚠ **chubo-core 側は 2026-09-29 に「待ち始めから 14 日」へ変えた**＝ `fddff73`・chubo2#260。⚠⚠ **tools はまだ稼働日数で判定しているので、14 日では使えない** —— 追随は **#160**）
+**当時の最新タグ**（`7e9bd8a`／公開 2026-09-26）。マイルストーン `1.8.0` の 5 件（重み 7）。✅ **2026-09-29 に chubo2 が 11 台へ配った**（本番 7 台＝ shallu / zugoga / gomander / vulcan / deas / pirazal / pirazis と dev24〜27・pooza/chubo2#258 はクローズ・記録は chubo2 `1116991`）。⚠ vulcan は 09-26〜28 に v1.6.0 → v1.7.1 を経ている（chubo2 `d38b3ba`）。⚠ **writersBASE 側のノードは別経路**（tsunagal/writersbase-env#137 / #177）。⚠ `bundle install` / `rake install` の流し直しは不要（zugoga の本番の gem の置き場で、v1.8.0 の lock に対して `bundle check` が通るのを確認した）。⚠ FreeBSD では再起動待ちが稼働 42 日を超えると、monit と `reboot_required` の 2 本のモニタが同時に `down` になる（⚠ **chubo-core 側は 2026-09-29 に「待ち始めから 14 日」へ変えた**＝ `fddff73`・chubo2#260。⚠⚠ **tools はまだ稼働日数で判定しているので、14 日では使えない** —— 追随は **#160**）
 
 | Issue | 内容 | 状態 |
 | --- | --- | --- |
@@ -417,7 +417,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 | | Issue | 観点 |
 | --- | --- | --- |
-| 🟡 黄 | [#144](https://github.com/THE-POWERNEWS/writersbase-tools/issues/144) `misskey_emoji_sync` が下書きを拾えなかったとき、告知が出ないまま成功で終わる | エラー処理・観測性 |
+| 🟡 黄 | [#144](https://github.com/tsunagal/writersbase-tools/issues/144) `misskey_emoji_sync` が下書きを拾えなかったとき、告知が出ないまま成功で終わる | エラー処理・観測性 |
 
 - **#144** … tootctl（`origin/delmulin`）は `Nothing to announce.` か下書きの**どちらかを必ず出す**が、道具は「0 件」を区別しない。⚠ **いまの書式とは一致している**（`DRAFT_PATTERN` を tootctl の `say_drafts` と突き合わせた）ので止めない。⚠ `--announce` を知らない tootctl は Thor が落とすので、黙るのは**書式だけがずれた**場合
 - ⭕ **#124 の concern は挙動を変えていない。**`SnapshotRotation#exec` の「設定エラーも `failure` に積んで返す」は v1.7.0 の `PostgresqlSnapshotTool#exec` と同じ。include 側が `dump_args` / `dump_env` / `create_snapshot` を書き忘れても、**引数付きなので `Tool#method_missing` に吸われず `NoMethodError` で落ちる**（fail loud）
@@ -470,7 +470,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 | #68 | periodic が毎回 root で `bundle install` | ✅ #111 |
 | #104 | 「無ければ既定」風の書き方が機能していない | ✅ #112（`Config#lookup`） |
 | #91 | 失敗に気づける通知経路が無い | ✅ #113（⚠ **受け皿は pooza/chubo2#248**） |
-| #101 | `mysql_dump` が MyISAM の混在を検出しない | ✅ **道具は直さない**（THE-POWERNEWS/writersbase-env#171 へ依頼） |
+| #101 | `mysql_dump` が MyISAM の混在を検出しない | ✅ **道具は直さない**（tsunagal/writersbase-env#171 へ依頼） |
 | #82 | `CommandLine#log_exec` の上書きを本体へ寄せる | ➡️ **1.7.1 へ送った**（⚠ 1.7.0 出荷時点では上流 pooza/ginseng-core#645 が open。✅ **2026-09-20 にマージ・v1.24.0**＝ 1.7.1 の節） |
 | #120 | `google_drive_backup` の `path` 既定が共有の宛先を指す | ✅ #126（⚠ **破壊的変更**） |
 | #121 | 資格情報がコマンドラインに載る | ✅ #128（⚠ `--webhook` は **#127** へ送り、1.7.1 で解消） |
@@ -483,11 +483,11 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 | | Issue | 観点 |
 | --- | --- | --- |
-| 🔴 赤 | [#120](https://github.com/THE-POWERNEWS/writersbase-tools/issues/120) `google_drive_backup` の `path` 既定が共有の宛先を指す | 破壊的操作・設定の既定値 |
-| 🔴 赤 | [#121](https://github.com/THE-POWERNEWS/writersbase-tools/issues/121) 資格情報がコマンドラインに載り、非 root から読める | セキュリティ |
-| 🟡 黄 | [#122](https://github.com/THE-POWERNEWS/writersbase-tools/issues/122) 未対応プラットフォームで黙って倒れる 2 か所 | エラー処理 |
-| 🟡 黄 | [#123](https://github.com/THE-POWERNEWS/writersbase-tools/issues/123) `access_log_compress` の既定が生ログに当たりうる | 破壊的操作・観測性 |
-| 🟡 黄 | [#124](https://github.com/THE-POWERNEWS/writersbase-tools/issues/124) 同じ処理が 2 か所に写経されている | 規約整合性 |
+| 🔴 赤 | [#120](https://github.com/tsunagal/writersbase-tools/issues/120) `google_drive_backup` の `path` 既定が共有の宛先を指す | 破壊的操作・設定の既定値 |
+| 🔴 赤 | [#121](https://github.com/tsunagal/writersbase-tools/issues/121) 資格情報がコマンドラインに載り、非 root から読める | セキュリティ |
+| 🟡 黄 | [#122](https://github.com/tsunagal/writersbase-tools/issues/122) 未対応プラットフォームで黙って倒れる 2 か所 | エラー処理 |
+| 🟡 黄 | [#123](https://github.com/tsunagal/writersbase-tools/issues/123) `access_log_compress` の既定が生ログに当たりうる | 破壊的操作・観測性 |
+| 🟡 黄 | [#124](https://github.com/tsunagal/writersbase-tools/issues/124) 同じ処理が 2 か所に写経されている | 規約整合性 |
 
 - **#120** … `path: /backup` にホスト名が入らないので、**既定のまま 2 台目を走らせると 1 台目の `/backup/etc` を `rclone sync` が消す。**⚠ 4 台とも `local.yaml` で上書きしているので事故っていないだけ。⚠⚠ **`rsync_backup` の `dest`（#67）・`postgresql_snapshot` の `dsn`（#87）と同じ理由がここにだけ効いていない**
 - **#121** … ⚠⚠ **`CommandLine#secrets`（#65）はログと例外を伏せるが、`ps` は伏せない。**実測で **vulcan は非 root（`misskey`）から root の `/proc/1/cmdline` が読め**、shallu は `security.bsd.see_other_uids: 1`。🔴 **`Heartbeat` の push URL は 1.7.0 で新しく入れた経路**。⚠ `misskey_emoji_sync` の `--webhook` は tootctl の仕様に縛られる（⚠ 当時は「道具側だけでは閉じない」と見たが、**tootctl の `--announce` で下書きだけ出させ、投稿を道具側へ移せば閉じられた**・#127）
@@ -504,7 +504,7 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 
 ⚠⚠ **1.7.0 は「配布物が変わる」リリース**になった。#68 で periodic スクリプトの中身が変わるので、⚠ **`rake install` を流し直すまで古いスクリプトが残る**（＝ 従来どおり `bundle install` し続ける）。詳細は [deployment.md](deployment.md) の「1.7.0 を配るときに知っておくこと」。
 
-- **#101 は「道具は直さない」で決着。**⚠ **MyISAM を積極的に使う方針は無い**ので、居たらそれ自体が事故 —— 道具が黙って `--lock-tables` へ戻すより、**テーブルを InnoDB へ直すのが正しい対処**。⚠⚠ **実測も是正も writersBASE のインフラ作業**なので、THE-POWERNEWS/writersbase-env#171 として依頼した
+- **#101 は「道具は直さない」で決着。**⚠ **MyISAM を積極的に使う方針は無い**ので、居たらそれ自体が事故 —— 道具が黙って `--lock-tables` へ戻すより、**テーブルを InnoDB へ直すのが正しい対処**。⚠⚠ **実測も是正も writersBASE のインフラ作業**なので、tsunagal/writersbase-env#171 として依頼した
   - ⭕ 事前調査では**自分たちのコードに `MyISAM` は 0 件**、テーブルを作るプラグインは `user-access-manager` だけで **`ENGINE=` 句を持たない**（＝ サーバ既定の InnoDB）。⚠ **残る経路は「持ち込んだダンプ」だけ**（`mysqldump` は `ENGINE=MyISAM` をそのまま書き出す）
   - ⚠ 検査クエリは **`table_type = 'BASE TABLE'` で絞ること。**VIEW は `engine` が InnoDB にならないので、付けないと誤検出する
 - **#82 は上流（pooza/ginseng-core）へ `CommandLine#secrets` が入ってから。**✅ **2026-09-19 に pooza/ginseng-core#642 として起票し、同日 PR #645 も出した**（`feat/642-mask-command-secrets`・3 コミット・**CI は 3.3 / 3.4 / 4.0 とも緑**・✅ **2026-09-20 にマージされ v1.24.0 で出た**＝ 1.7.1 の節）。形は #642 に転記してある（`secrets` / `masked` / `log_exec`。⚠ **既定は空配列なので breaking ではない**）。⚠ **`waiting:pr` はあえて付けていない** —— 忘れたときに誰も動けなくなるため。⚠⚠ **こちらの `Gemfile` は tag 固定なので、PR がマージされても、版を上げる PR を通すまで 1 バイトも届かない。1.7.0 はこれを待たない**
@@ -595,7 +595,7 @@ ginseng-style が最低限として置く 3 観点に、本プロジェクト固
 
 PR に `@codex review` と書くとレビューが返る。⚠⚠ **PR を開いた時点でも走ることがあるが、当てにしないこと**（2026-09-18 の実測: #98 は開いた 35 秒後に自動で走ったが、**#100 / #102 は走らなかった**）。**確実なのは明示的に投げること。**⚠ **人のレビューの代わりではなく、上の観点を回す前の当て木**として使う。
 
-- ⚠⚠ **GitHub App の導入は org ごと。**pooza 個人の repo で動いていても、**THE-POWERNEWS の repo では別に入れる必要がある**（2026-09-18 に導入。それまで #94 の `@codex review` は 3 日間**無反応**だった）
+- ⚠⚠ **GitHub App の導入は org ごと。**pooza 個人の repo で動いていても、**THE-POWERNEWS の repo では別に入れる必要があった**（2026-09-18 に導入。それまで #94 の `@codex review` は 3 日間**無反応**だった）。⚠ **2026-12-02 に tsunagal の org へ移った**（#224）ので、tsunagal 側の導入の有無を #224 の PR で確かめた（結果は下記）
 - ⚠ **App を入れただけでは足りない。**repo ごとに https://chatgpt.com/codex/cloud/settings/environments で環境を作る。未作成なら bot が `To use Codex here, create an environment for this repo` と返す（pooza/ginseng-style#73 / #77 の実績）
 - ⚠ **無反応と「環境が無い」は別物。**何も返らないときは **App が届いていない**（org 未導入・repo 未選択）
 - ⚠⚠ **指摘の有無で返り方が違う。**指摘があれば **review ＋ 行コメント**（`pulls/{n}/reviews` と `pulls/{n}/comments`）、無ければ **`Didn't find any major issues.` という PR コメント**（`issues/{n}/comments`）。⚠ **`reviews` だけを見ていると「返ってきていない」と誤読する**（2026-09-18 に実測）。応答は依頼から 2〜3 分
@@ -609,18 +609,18 @@ PR に `@codex review` と書くとレビューが返る。⚠⚠ **PR を開い
 
 | | Issue | 観点 | 状態（2026-09-15） |
 | --- | --- | --- | --- |
-| 🔴 赤 | [#61](https://github.com/THE-POWERNEWS/writersbase-tools/issues/61) スナップショットの掃除が「日時を持たない名前」を無条件に削除する | 破壊的操作 | ✅ #76 |
-| 🔴 赤 | [#62](https://github.com/THE-POWERNEWS/writersbase-tools/issues/62) ダンプの失敗を検出できず、直後のローテーションで正常なダンプを消す | 破壊的操作 | ✅ #78 |
-| 🔴 赤 | [#63](https://github.com/THE-POWERNEWS/writersbase-tools/issues/63) 外部コマンドの終了ステータスを見ていない箇所がある | エラー処理 | ✅ #77 |
-| 🔴 赤 | [#64](https://github.com/THE-POWERNEWS/writersbase-tools/issues/64) ツールが握った失敗が Sentry に届かず、終了コードも 0 | エラー処理 | ✅ #80 |
-| 🔴 赤 | [#65](https://github.com/THE-POWERNEWS/writersbase-tools/issues/65) misskey_emoji_sync の webhook URL がログに平文で出る | セキュリティ | ✅ #81 ⚠ **webhook の再発行が要る** |
-| 🔴 赤 | [#72](https://github.com/THE-POWERNEWS/writersbase-tools/issues/72) `rake install` は一部が失敗しても成功として終わる | エラー処理 | ✅ #83 |
-| 🟡 黄 | [#66](https://github.com/THE-POWERNEWS/writersbase-tools/issues/66) `/logger/mask_fields` 未定義でマスクが丸ごと無効 | セキュリティ | ✅ #85（ginseng-core の bump 込み） |
-| 🟡 黄 | [#67](https://github.com/THE-POWERNEWS/writersbase-tools/issues/67) 他ノードで黙って失敗する既定値 | 設定の既定値 | ✅ #88（⚠ dsn だけ #87 へ送り） |
-| 🟡 黄 | [#68](https://github.com/THE-POWERNEWS/writersbase-tools/issues/68) periodic が毎回 root で `bundle install` する | セキュリティ | ✅ **1.7.0**（`bundle check` へ／⚠ 配るには `rake install` の流し直しが要る） |
-| 🟡 黄 | [#69](https://github.com/THE-POWERNEWS/writersbase-tools/issues/69) CI がテストを実行していない | 規約整合性 | ✅ #86 |
-| 🟡 黄 | [#70](https://github.com/THE-POWERNEWS/writersbase-tools/issues/70) ginseng-style をタグではなく SHA で固定する | 規約整合性 | ✅ #84 |
-| 🟡 黄 | [#71](https://github.com/THE-POWERNEWS/writersbase-tools/issues/71) v1.5.2 から 20 コミットが未リリース | 規約整合性 | ✅ **v1.6.0**（2026-09-08 タグ） |
+| 🔴 赤 | [#61](https://github.com/tsunagal/writersbase-tools/issues/61) スナップショットの掃除が「日時を持たない名前」を無条件に削除する | 破壊的操作 | ✅ #76 |
+| 🔴 赤 | [#62](https://github.com/tsunagal/writersbase-tools/issues/62) ダンプの失敗を検出できず、直後のローテーションで正常なダンプを消す | 破壊的操作 | ✅ #78 |
+| 🔴 赤 | [#63](https://github.com/tsunagal/writersbase-tools/issues/63) 外部コマンドの終了ステータスを見ていない箇所がある | エラー処理 | ✅ #77 |
+| 🔴 赤 | [#64](https://github.com/tsunagal/writersbase-tools/issues/64) ツールが握った失敗が Sentry に届かず、終了コードも 0 | エラー処理 | ✅ #80 |
+| 🔴 赤 | [#65](https://github.com/tsunagal/writersbase-tools/issues/65) misskey_emoji_sync の webhook URL がログに平文で出る | セキュリティ | ✅ #81 ⚠ **webhook の再発行が要る** |
+| 🔴 赤 | [#72](https://github.com/tsunagal/writersbase-tools/issues/72) `rake install` は一部が失敗しても成功として終わる | エラー処理 | ✅ #83 |
+| 🟡 黄 | [#66](https://github.com/tsunagal/writersbase-tools/issues/66) `/logger/mask_fields` 未定義でマスクが丸ごと無効 | セキュリティ | ✅ #85（ginseng-core の bump 込み） |
+| 🟡 黄 | [#67](https://github.com/tsunagal/writersbase-tools/issues/67) 他ノードで黙って失敗する既定値 | 設定の既定値 | ✅ #88（⚠ dsn だけ #87 へ送り） |
+| 🟡 黄 | [#68](https://github.com/tsunagal/writersbase-tools/issues/68) periodic が毎回 root で `bundle install` する | セキュリティ | ✅ **1.7.0**（`bundle check` へ／⚠ 配るには `rake install` の流し直しが要る） |
+| 🟡 黄 | [#69](https://github.com/tsunagal/writersbase-tools/issues/69) CI がテストを実行していない | 規約整合性 | ✅ #86 |
+| 🟡 黄 | [#70](https://github.com/tsunagal/writersbase-tools/issues/70) ginseng-style をタグではなく SHA で固定する | 規約整合性 | ✅ #84 |
+| 🟡 黄 | [#71](https://github.com/tsunagal/writersbase-tools/issues/71) v1.5.2 から 20 コミットが未リリース | 規約整合性 | ✅ **v1.6.0**（2026-09-08 タグ） |
 
 **緑（起票せず・次に触るときの申し送り）** — 3 件とも 1.6.0 で処理済み
 
@@ -654,10 +654,10 @@ PR に `@codex review` と書くとレビューが返る。⚠⚠ **PR を開い
 ## 情報の記載先ルール
 
 - **課題・タスク** → GitHub Issue。⚠ **どのリポジトリに立てるかは「直すコードがどこにあるか」で決める**
-  - ツール本体・設定の既定値・`Installer` → THE-POWERNEWS/writersbase-tools
+  - ツール本体・設定の既定値・`Installer` → tsunagal/writersbase-tools
   - 配備・node の設定・cookbook（`writersbase_tools`） → pooza/chubo2（実装が chubo-core でも起票は chubo2）
-  - writersBASE 側の配備・`tools` cookbook → THE-POWERNEWS/writersbase-env
-  - ⚠⚠ **writersBASE のインフラ作業そのもの**（DB の調査・是正、実機での確認）も **THE-POWERNEWS/writersbase-env へ「依頼」の形で起票する。**⚠ こちらの Issue に実作業を溜めない（#101 → writersbase-env#171 が実例）
+  - writersBASE 側の配備・`tools` cookbook → tsunagal/writersbase-env
+  - ⚠⚠ **writersBASE のインフラ作業そのもの**（DB の調査・是正、実機での確認）も **tsunagal/writersbase-env へ「依頼」の形で起票する。**⚠ こちらの Issue に実作業を溜めない（#101 → writersbase-env#171 が実例）
   - 規約・RuboCop 設定 → pooza/ginseng-style
 - **プロジェクトで共有すべき知見** → `docs/` 以下（git 管理下）。⚠ Issue とセッションメモリだけで済ませない
 - **インフラの現況・手順・罠** → pooza/chubo2 の `docs/infra-note.md` / `docs/infra-history.md`。⚠ **こちらの docs に写しを作らない**（正本を 2 つにしない）

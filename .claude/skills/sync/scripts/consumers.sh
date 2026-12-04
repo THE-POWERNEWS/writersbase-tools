@@ -24,8 +24,8 @@ echo '- 閉じた Issue（'"$since"' 以降・writersbase-tools に触れるも�
 gh issue list -R pooza/chubo2 --state closed --search "writersbase-tools in:title,body closed:>=$since" --limit 30 --json number,title,closedAt \
   --jq '.[]|"  #\(.number) \(.closedAt[0:10]) \(.title)"' || echo '  🔴 取得失敗'
 
-echo '## THE-POWERNEWS/writersbase-env'
-gh api 'repos/THE-POWERNEWS/writersbase-env/commits?path=config/platform/ubuntu.yaml&per_page=3' \
+echo '## tsunagal/writersbase-env'
+gh api 'repos/tsunagal/writersbase-env/commits?path=config/platform/ubuntu.yaml&per_page=3' \
   --jq '.[]|"  ubuntu.yaml \(.sha[0:7]) \(.commit.committer.date[0:10]) \(.commit.message | split("\n")[0])"' || echo '  🔴 取得失敗'
-gh issue list -R THE-POWERNEWS/writersbase-env --state open --search 'tools in:title' --limit 20 --json number,title,updatedAt \
+gh issue list -R tsunagal/writersbase-env --state open --search 'tools in:title' --limit 20 --json number,title,updatedAt \
   --jq '.[]|"  #\(.number) \(.updatedAt[0:10]) \(.title)"' || echo '  🔴 取得失敗'
