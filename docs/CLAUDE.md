@@ -84,6 +84,35 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 - ⚠ **#226 で lock が動いたのは ginseng の 2 本・addressable 2.10.0・httparty 0.25.1・rubocop 1.92.3（と regexp_parser の下限）だけ**。multi_json は依存から外れた。配るときは `bundle install` が要る
 - ⚠ **2026-12-02 にリポジトリが THE-POWERNEWS から tsunagal の org へ移った**（#224・運用の Tsunagal 社への移管の一部）。参照は #225 で書き換えた。GitHub の転送は効いているが、旧い org に同名のリポジトリができると切れる。✅ **tsunagal でも Codex の `@codex review` は動く**（#225 / #226 で確認）
 
+#### リリース前レビュー: 2026-12-05（1.13.0）
+
+⚠ **v1.12.0 から `main`（`4a817c3`）までのコードの差分（`app` / `bin` / `config` / `Gemfile` / `Gemfile.lock` / `.github`）を単一セッションで全部読んだ。**tools 側のコードは `environment.rb` の 1 ファイルだけ（#212 で上流と同じ写しの `test?` / `development?` / `production?` を消した）。ほかは依存の版と `/package/url`・`/package/version`。**赤 0・黄 0・緑 2。**既定値の変更は無い。Dependabot の open アラートは 0 件・`main` の CI は緑。
+
+- ⭕ **#212 の写しの削除は v7.2.0 でも同じ判定**（上流の `development?` / `production?` は `type.to_s` で比べ、`test?` は `ENV['TEST'].present?`）。`type` は tools が上書きしたまま（`/environment` だけを見る）
+- ⭕ v7.1.0〜v7.2.0 の突き合わせは #226 の本文（tools に届くものは無い見込み）
+
+**緑（起票せず・次に触るときの申し送り）**
+
+- HTTP の失敗は、ginseng-core が自分で error の行を 1 本残す（`error:` / `url:` / `count:` 付き・`url:` は `[FILTERED]`）。`Heartbeat` の `ハートビート送信失敗` の warn と並んで出る
+- 1.12.0 の 🟡 #207（Sentry へ送る前の伏せ方）は open のまま持ち越し
+
+#### 実機確認: 2026-12-05（1.13.0・dev24 / dev27）
+
+`main`（`4a817c3`）を `git archive` で `/var/tmp` へ展開し、`BUNDLE_PATH` で gem を別の置き場へ入れ、cron 相当の `sudo env -i ... LANG=C.UTF-8` から回して、終わったら消した（両台とも `v1.12.0` のまま）。設定は実機の `local.yaml`、差し替えは展開先の `config/<ホスト名>.yaml` だけ。
+
+| 見たこと | 台 | 結果 |
+| --- | --- | --- |
+| `bundle install` → `bundle check` | dev24（FreeBSD 15.1・**ruby 3.4.13**）/ dev27（Ubuntu・ruby3.3 `3.3.8-2ubuntu3.2`） | ✅ ginseng-core 7.2.0・addressable 2.10.0・httparty 0.25.1・nokogiri 1.19.7・activesupport 8.1.4.1・`pg` 1.7.0（libpq 18）・`mysql2` 0.5.7 |
+| `rake test`（system Ruby で） | 両台 | ✅ 170 件・失敗 0・omission 2 |
+| `bin/wb reboot_required` | 両台 | ✅ exit 0・**b-shock の Kuma へ `up` が 200**（`url:` は `[FILTERED]`） |
+| `CommandLine` の子の環境 | 両台 | ✅ `env=` の値は届き、`BUNDLE_*` / `GEM_*` / `RUBYOPT` / `RBENV_*` は 0 件。`user: nobody` でも届く |
+| httparty 0.25.1 / addressable 2.10.0 の TLS と HTTP | 両台 | ✅ `api.wordpress.org` は 200・Kuma 2 台（b-shock・writersBASE）は無効なトークンで 404 が `Ginseng::GatewayError` になる |
+| `wordpress_outdated`（仮の 7.0.3） | 両台 | ✅ `導入 7.0.3 / 最新 7.0.9` を `alert` に出し、`failed?` は偽 |
+| `mastodon_maintenance`（`commands` を `version` へ） | dev24 | ✅ exit 0・`{success: ["version"], failure: []}` |
+
+- ⚠ **Sentry へ送る経路（#207）と、ダンプ・スナップショット・rclone は回していない**
+- ⚠ dev24 の `/var/tmp` に 10-19（1.10.0 の実機確認）の `wbt-check` / `wbt-check-gems` が残っていた（消し忘れ）
+
 ### v1.12.0（2026-11-03 タグ）—— ✅ **2026-11-07 に chubo2 管理の 12 台へ配った**
 
 **最新タグは v1.12.0**（`566f7d7`／公開 2026-11-03）。✅ **2026-11-07 に chubo2 が 12 台（本番 7 台・dev24〜27・noah）を v1.11.0 から上げた**（`chuboctl --recipes=writersbase_tools`・12 台とも `git describe --tags` が v1.12.0・`bundle check` 通過）。**pooza/chubo2#295 はクローズ**・記録は chubo2 `e997924` と `docs/infra-history.md`。⚠ shallu / zugoga の `bundle check` に出る `missing extensions` の警告は FreeBSD 14 の頃の古い gem（nokogiri 1.19.2 など）で、この版とは無関係（chubo2 の見立て）。⚠ **writersBASE 側のノード（dev1 / dev2 / staging）は別経路で、2026-12-02 に env が v1.12.0 を流した**（#224 の本文。tools 側の受け皿だった #223 は取り下げ）。✅ **#198 は 2026-11-15 に閉じた**（11-09 03:00 JST の週次実行で ginseng-* の PR が来なかった。その時点で v6.0.0 / v6.1.x が出ていたので、名前だけの `ignore` は git 参照にも効いた）
