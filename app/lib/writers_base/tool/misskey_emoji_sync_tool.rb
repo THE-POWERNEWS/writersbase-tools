@@ -16,7 +16,8 @@ module WritersBase
   # `url:`）は `/logger/mask_url_paths` の `/webhook/` で伏せる。⚠ 伏せられない URL
   # （接頭辞が当たらないもの）は、tootctl を走らせる前に設定エラーで止める。
   # ⚠ 下書きの文面・文字数上限での分割は tootctl 側の仕事のまま。こちらは切り出して送るだけ。
-  # ⚠ 結果（`exec` の戻り値）には URL を載せない（`announced` の真偽だけ）。
+  # ⚠ 結果（`exec` の戻り値）には URL を載せない（`announced` は投稿できた件数）。
+  # ⚠ tootctl が非ゼロで終わっても、出ている下書きは送ってから失敗として報告する（#157）。
   class MisskeyEmojiSyncTool < Tool
     include MastodonTootctl
 
@@ -35,9 +36,11 @@ module WritersBase
       raise Ginseng::ConfigError, "'/#{underscore}/origin' not found" if origin.blank?
       raise Ginseng::ConfigError, "'/#{underscore}/webhook' is not masked" unless webhook_masked?
       logger.info(tool: underscore, origin:, message: '実行開始')
-      command = tootctl_command(tootctl_args(origin))
+      command = tootctl_command(tootctl_args(origin), allow_failure: true)
       result = {origin:, announced: 0, report: report(command.stdout), failure: []}
-      announce(command.stdout, result) if webhook.present?
+      sync_failed = tootctl_failed?(command)
+      announce(command.stdout, result, sync_failed:) if webhook.present?
+      report_sync_failure(command, result) if sync_failed
       return result
     end
 
@@ -84,9 +87,15 @@ module WritersBase
     # ⚠⚠ 下書きを 1 件も拾えず、`Nothing to announce.` も無いなら、tootctl の書式が
     # ずれて**告知を取りこぼした**と読む（#144）。同期は済んでいて次回は差分ゼロなので、
     # 黙って成功させると告知は二度と出ない。`failure` に積んで Sentry / Kuma へ届ける
-    def announce(stdout, result)
+    # ⚠⚠ tootctl が非ゼロで終わった回（`sync_failed`）でも、出ている下書きは送る（#157）。
+    # pooza/mastodon#975 の仕様で、一部のコピーに失敗した回は**成功したぶんの下書きを
+    # すべて出し終えてから** exit 1 で終わる（失敗した絵文字は載らない）。ここで送らないと、
+    # 次回は差分ゼロなので成功ぶんの告知は二度と出ない。⚠ 下書きが無い非ゼロ終了は取得の
+    # 失敗で、書式のずれ（#144）とは読まない（失敗そのものは `report_sync_failure` が積む）
+    def announce(stdout, result, sync_failed: false)
       drafts = drafts(stdout)
       return post_drafts(drafts, result) if drafts.present?
+      return if sync_failed
       return if stdout.to_s.match?(NOTHING_PATTERN)
       error = '告知の下書きを tootctl の出力から拾えませんでした'
       logger.error(tool: underscore, error:)
@@ -108,6 +117,15 @@ module WritersBase
         result[:report].push("Failed to post #{draft[:label]}: #{error}")
         result[:failure].push(announcement: draft[:label], error:)
       end
+    end
+
+    # ⚠ 告知を送ったあとで、同期の失敗を `failure` に積む（Sentry / Kuma / メールへ届く）。
+    # 文面は stderr（`Failed to copy N emoji` など）を Tool#command_error で伏せて縮めたもの。
+    # どの絵文字が落ちたかは `report` の `Failed to copy <shortcode>: ...` の行に残る
+    def report_sync_failure(command, result)
+      error = command_error(command)
+      logger.error(tool: underscore, error:)
+      result[:failure].push(error:)
     end
 
     def post_draft(text)

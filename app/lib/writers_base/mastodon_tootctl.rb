@@ -13,16 +13,23 @@ module WritersBase
 
     # ⚠ secrets には「引数そのものが資格情報」であるものを渡す。ログにも例外にも
     # 出さないため（#65）。
-    def tootctl_command(args, secrets: [])
+    # ⚠ allow_failure: true は、非ゼロ終了でも標準出力を読んでから失敗を報告したい
+    # 呼び出し側のためのもの（#157）。失敗の扱いは呼び出し側が `tootctl_failed?` で見る
+    def tootctl_command(args, secrets: [], allow_failure: false)
       command = login_command(['bundle', 'exec', 'bin/tootctl', *args], secrets:)
       unless test?
         bundle_check!
         command.exec
         # ⚠ stderr が空のまま落ちることがあるので、Tool#command_error に寄せる
         # （空文字を raise すると「失敗したのに理由が空」になる）。伏字化も同じ経路
-        raise command_error(command) if command.status.nonzero?
+        raise command_error(command) if tootctl_failed?(command) && !allow_failure
       end
       return command
+    end
+
+    # ⚠ テスト時は exec しないので status が nil。失敗ではないと読む
+    def tootctl_failed?(command)
+      return !command.status.to_i.zero?
     end
 
     def bundle_check!

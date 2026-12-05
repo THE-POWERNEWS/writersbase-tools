@@ -168,6 +168,59 @@ module WritersBase
       assert_true(@tool.instance_variable_set(:@result, result) && @tool.failed?)
     end
 
+    # tootctl の実行結果の代わり。status は CommandLine と同じく Process::Status#to_i の生値
+    FakeCommand = Struct.new(:stdout, :stderr, :status, :args) do
+      def masked(text)
+        return text
+      end
+    end
+
+    def exec_with(command)
+      config['/misskey_emoji_sync/origin'] = 'https://misskey.example'
+      config['/misskey_emoji_sync/webhook'] = WEBHOOK
+      posted = []
+      @tool.define_singleton_method(:tootctl_command) {|_args, **_opts| command}
+      @tool.define_singleton_method(:post_draft) {|text| posted.push(text)}
+      @tool.body
+      return [@tool.instance_variable_get(:@result), posted]
+    end
+
+    # ⚠⚠ 一部のコピーに失敗した回（pooza/mastodon#975 で exit 1）でも、出ている下書きは
+    # 送ってから失敗として報告する（#157）。送らないと成功ぶんの告知は二度と出ない
+    def test_exec_partial_failure
+      stdout = STDOUT_WITH_DRAFTS.sub('Copied 2', "Failed to copy c: boom\nCopied 2")
+      result, posted = exec_with(FakeCommand.new(stdout, "Failed to copy 1 emoji\n", 1 << 8, ['bash']))
+
+      assert_equal(2, posted.size)
+      assert_equal(2, result[:announced])
+      assert_include(result[:report], 'Failed to copy c: boom')
+      assert_equal([{error: 'Failed to copy 1 emoji'}], result[:failure])
+      assert_true(@tool.failed?)
+    end
+
+    # 下書きの無い非ゼロ終了は取得の失敗。失敗は 1 件だけで、書式のずれ（#144）とは読まない
+    def test_exec_fetch_failure
+      result, posted = exec_with(FakeCommand.new('', "MisskeyEmojiSync::Error\n", 1 << 8, ['bash']))
+
+      assert_equal([], posted)
+      assert_equal(0, result[:announced])
+      assert_equal([{error: 'MisskeyEmojiSync::Error'}], result[:failure])
+    end
+
+    def test_exec_success
+      result, posted = exec_with(FakeCommand.new(STDOUT_WITH_DRAFTS, '', 0, ['bash']))
+
+      assert_equal(2, posted.size)
+      assert_equal([], result[:failure])
+      assert_false(@tool.failed?)
+    end
+
+    # テスト時は exec しないので status が nil。失敗とは読まない
+    def test_tootctl_failed
+      assert_false(@tool.send(:tootctl_failed?, FakeCommand.new(nil, nil, nil, [])))
+      assert_true(@tool.send(:tootctl_failed?, FakeCommand.new(nil, nil, 1 << 8, [])))
+    end
+
     def test_post_error_without_response
       assert_equal('SocketError', @tool.send(:post_error, SocketError.new(WEBHOOK)))
     end
