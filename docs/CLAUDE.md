@@ -66,23 +66,54 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 7. `gh release create vX.Y.Z --target main --title "X.Y.Z"` でタグとリリースノートを作る
 8. **リリース後**: 利用側へ反映する。⚠ **タグを打っただけでは 1 台にも届かない** — [deployment.md](deployment.md) の 2 経路を回し、pooza/chubo2 の `docs/infra-history.md` に反映を記録する
 
-### v1.14.0（開発中）
+### v1.14.0（2026-12-05 タグ）—— ⏳ **反映待ち**
 
-`/package/version` は 1.14.0（#229 でバンプ）。マイルストーン `1.14.0`。
+**最新タグは v1.14.0**（公開 2026-12-05）。マイルストーン `1.14.0` は閉じた。⏳ **v1.13.0 が配られないうちに出したので、反映の受け皿は v1.13.0 のもの（pooza/chubo2#325 と tsunagal/writersbase-env#258）へ相乗りさせた**（タイトルも 1.14.0 へ直した）。⚠ 配るときは `bundle install` が要る（`rake install` は不要）。
+
+`/package/version` は 1.14.0（#229 でバンプ）。
 
 | Issue | 内容 | 状態 |
 | --- | --- | --- |
-| #229 | バンプ | #231 |
-| #157 | `misskey_emoji_sync` が tootctl の非ゼロ終了でも、出ている下書きは送ってから失敗として報告する（pooza/mastodon#975 の仕様が 2026-12-05 に決まった） | #233 |
-| #230 | ginseng-style を v1.1.15 → v1.1.16 へ上げる（rubocop 1.93 系） | #232 |
+| #229 | バンプ | ✅ #231 |
+| #157 | `misskey_emoji_sync` が tootctl の非ゼロ終了でも、出ている下書きは送ってから失敗として報告する（pooza/mastodon#975 の仕様が 2026-12-05 に決まった） | ✅ #233 |
+| #230 | ginseng-style を v1.1.15 → v1.1.16 へ上げる（rubocop 1.93 系） | ✅ #232 |
 
 - ⚠⚠ **#157 は反映の順番が決まっている。**tools の見直しを zugoga に入れる → pooza/mastodon#1037（#975 の実装）をマージ → 次の Mastodon の版上げで zugoga へ。⚠ **逆順だと、一部のコピーに失敗した日に成功ぶんの告知が消える**（次回は差分ゼロで二度と出ない）。向こうは tools が zugoga に入るまで #1037 をマージしない。⚠ **zugoga に入ったら #1037 にコメントで知らせる**
 - #975 の仕様: 一部のコピーに失敗 → 成功ぶんの下書きを出し終えてから exit 1（stderr に `Failed to copy N emoji`）。取得の失敗（`MisskeyEmojiSync::Error`）→ 下書きを出さずに exit 1。⚠ 下書きの無い非ゼロ終了は、書式のずれ（#144）ではなく同期の失敗として 1 件だけ積む
 - ⚠ 取得の失敗は、以前は例外で抜けていたが、いまは `failure` に積んで返す（`bin/wb` が `ToolError` にするので、Sentry / Kuma へ届くのは同じ）
+- ⏳ **1.14.0 の実機確認で、#162 の `env` が YAML からは効いていないことが分かった**（**#234**・ginseng-core の `key_flatten` が名前を小文字にする）。実害は無いので**次の版で直す**（2026-12-05 オーナー判断）。直すと `DB_PORT` を書いた台で接続先が変わるので、残すかどうかを pooza/chubo2#327 で確認してもらっている
 
-### v1.13.0（2026-12-05 タグ）—— ⏳ **反映待ち**
+#### リリース前レビュー: 2026-12-05（1.14.0）
 
-**最新タグは v1.13.0**（公開 2026-12-05）。マイルストーン `1.13.0` は閉じた。⏳ **反映の受け皿は pooza/chubo2#325 と tsunagal/writersbase-env#258**（2026-12-05 起票）。⚠ 配るときは `bundle install` が要る（`rake install` は不要）。
+⚠ **v1.13.0 から `main`（`1a48808`）までのコードの差分（`app` / `bin` / `config` / `Gemfile` / `Gemfile.lock` / `.github`）を単一セッションで全部読んだ。**6 ファイル・約 60 行（実体は #157 の 2 ファイル）。**赤 0・黄 0・緑 2。**既定値の変更は無い。Dependabot の open アラートは 0 件・`main` の CI は緑。
+
+- ⭕ `allow_failure:` を使うのは `misskey_emoji_sync` だけ。ほかの tootctl の道具（`TootctlCommands` / `mastodon_follow`）は従来どおり非ゼロで例外
+- ⭕ 失敗の文面は `Tool#command_error` を通る（伏せてから縮める）。tootctl の引数に webhook は載っていない（#127）
+
+**緑（起票せず・次に触るときの申し送り）**
+
+- 取得の失敗は Sentry に `ToolError` として載る（以前は tootctl の失敗の例外そのもの）。文面は同じ stderr
+- `MastodonStatusesRemoveToolTest` の 2 件が、配備先の設定（`commands` / `env` の上書き）に左右される → #234 で直す
+
+#### 実機確認: 2026-12-05（1.14.0・zugoga / dev24 / dev27）
+
+`main`（`1a48808`）を `git archive` で `/var/tmp` へ展開し、`BUNDLE_PATH` で gem を別の置き場へ入れ、cron 相当の `sudo env -i ... LANG=C.UTF-8` から回して、終わったら消した（3 台とも `v1.12.0` のまま）。
+
+| 見たこと | 台 | 結果 |
+| --- | --- | --- |
+| `bundle install` → `bundle check` | zugoga / dev24（FreeBSD 15・ruby 3.4.13）/ dev27（Ubuntu・3.3.8） | ✅ ginseng-style 1.1.16・rubocop 1.93.0 |
+| `rake test` | dev24 / dev27 | ✅ 174 件・失敗 0・omission 2 |
+| `rake test` | zugoga | ⚠ 2 件失敗（`MastodonStatusesRemoveToolTest`・node yaml の上書きに左右される・#234） |
+| `bin/wb reboot_required` | 3 台 | ✅ exit 0 |
+| `misskey_emoji_sync`（本物の origin・`ruby` から `body`） | zugoga | ✅ 先に tootctl の dry-run で 0 件を確かめてから。`Nothing to announce.`・`failure` は空 |
+| `misskey_emoji_sync`（origin を `https://nonexistent.invalid` へ差し替え） | zugoga | ✅ tootctl が非ゼロで終わり、下書きは無く、`failure` に 1 件（stderr を縮めたもの）・`failed?` は真 |
+
+- ⚠ **一部のコピーに失敗する経路（下書きを送ってから失敗にする）は実機で通していない。**zugoga の tootctl は #975 の前の版。テストでだけ見ている
+- ⚠ `ruby` から呼んだので Kuma / Sentry へは送っていない。⚠ zugoga で `rake test` を回したので、テストのログ行が `/var/log/writersbase-tools.log` に混じっている（19:20 前後）
+
+### v1.13.0（2026-12-05 タグ）—— ⏳ **反映待ちのまま v1.14.0 が出た**
+
+**当時の最新タグ**（公開 2026-12-05）。マイルストーン `1.13.0` は閉じた。⏳ **反映の受け皿は pooza/chubo2#325 と tsunagal/writersbase-env#258**（2026-12-05 起票）。⚠ 配るときは `bundle install` が要る（`rake install` は不要）。
 
 `/package/version` は 1.13.0（#217 でバンプ）。⚠ 依頼の無い時期に、依存の追随を済ませる回（1.12.0 と同じ型）。
 
