@@ -41,7 +41,7 @@ package:
     - tkoishi@b-shock.co.jp
   license: MIT
   url: https://github.com/tsunagal/writersbase-tools
-  version: 1.13.0
+  version: 1.14.0
 ruby:
   bin: /usr/bin/ruby3.3
 sentry:
