@@ -66,9 +66,9 @@ VPS 上で定期実行する保守バッチの受け皿。**2026-09-02 に独立
 7. `gh release create vX.Y.Z --target main --title "X.Y.Z"` でタグとリリースノートを作る
 8. **リリース後**: 利用側へ反映する。⚠ **タグを打っただけでは 1 台にも届かない** — [deployment.md](deployment.md) の 2 経路を回し、pooza/chubo2 の `docs/infra-history.md` に反映を記録する
 
-### v1.14.0（2026-12-05 タグ）—— ⏳ **反映待ち**
+### v1.14.0（2026-12-05 タグ）—— ✅ **2026-12-05 に chubo2 管理の 13 台へ配った**
 
-**最新タグは v1.14.0**（公開 2026-12-05）。マイルストーン `1.14.0` は閉じた。⏳ **v1.13.0 が配られないうちに出したので、反映の受け皿は v1.13.0 のもの（pooza/chubo2#325 と tsunagal/writersbase-env#258）へ相乗りさせた**（タイトルも 1.14.0 へ直した）。⚠ 配るときは `bundle install` が要る（`rake install` は不要）。
+**最新タグは v1.14.0**（公開 2026-12-05）。マイルストーン `1.14.0` は閉じた。v1.13.0 が配られないうちに出したので、反映の受け皿は v1.13.0 のもの（pooza/chubo2#325 と tsunagal/writersbase-env#258）へ相乗りさせた（タイトルも 1.14.0 へ直した）。✅ **2026-12-05 に chubo2 が 13 台（zugoga → dev24〜27・dev29・noah・shallu・gomander・vulcan・pirazal・pirazis → deas）を v1.12.0 から上げた**（v1.13.0 を飛ばした・`bin/chubo --recipes=writersbase_tools`・全台 `bundle check` 通過）。**pooza/chubo2#325 はクローズ**・記録は chubo2 `bb95328`。⚠ こちらでも zugoga・deas・vulcan・dev27・dev29 で `git describe --tags` が v1.14.0 なのを見た。✅ **zugoga に入ったので pooza/mastodon#1037 へ知らせた**（2026-12-05）。⏳ **writersBASE 側のノードは別経路**（tsunagal/writersbase-env#258・open）
 
 `/package/version` は 1.14.0（#229 でバンプ）。
 
